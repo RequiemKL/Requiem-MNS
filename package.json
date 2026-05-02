@@ -1,0 +1,19 @@
+﻿{
+  "name": "requiem-mns",
+  "version": "1.0.0",
+  "description": "Microservices Notification System with RabbitMQ and Telegram API",
+  "author": "Requiem Konstantin Leonidovich",
+  "private": true,
+  "scripts": {
+    "start:producer": "cd apps/producer && npm run start:dev",
+    "start:consumer": "cd apps/consumer && npm run start:dev",
+    "start:telegram": "cd apps/telegram-service && npm run start:dev",
+    "docker:up": "docker-compose up --build",
+    "docker:down": "docker-compose down",
+    "lint": "eslint 'apps/**/*.{ts,js}'",
+    "format": "prettier --write 'apps/**/*.{ts,js}'"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  }
+}
