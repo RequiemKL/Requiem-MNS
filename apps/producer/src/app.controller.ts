@@ -1,12 +1,18 @@
-import { Controller, Get } from '@nestjs/common';
+import { Controller, Post, Body } from '@nestjs/common';
+import { ApiOperation, ApiResponse, ApiTags } from '@nestjs/swagger';
 import { AppService } from './app.service';
+import { CreateEventDto } from './dto/create-event.dto';
 
-@Controller()
+@ApiTags('events')
+@Controller('events')
 export class AppController {
   constructor(private readonly appService: AppService) {}
 
-  @Get()
-  getHello(): string {
-    return this.appService.getHello();
+  @Post()
+  @ApiOperation({ summary: 'Отправить событие в очередь' })
+  @ApiResponse({ status: 201, description: 'Событие успешно отправлено в RabbitMQ' })
+  @ApiResponse({ status: 500, description: 'Ошибка при отправке' })
+  async createEvent(@Body() createEventDto: CreateEventDto) {
+    return this.appService.sendEvent(createEventDto);
   }
 }
