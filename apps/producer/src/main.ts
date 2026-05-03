@@ -1,11 +1,22 @@
 import { NestFactory } from '@nestjs/core';
-import { AppModule } from './app.module';
+import { ValidationPipe } from '@nestjs/common';
 import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
+import type { INestApplication } from '@nestjs/common';
+import { AppModule } from './app.module';
 
-async function bootstrap() {
-  const app = await NestFactory.create(AppModule);
+async function bootstrap(): Promise<void> {
+  const app: INestApplication = await NestFactory.create(AppModule);
 
-  // Swagger configuration
+  app.useGlobalPipes(
+    new ValidationPipe({
+      whitelist: true,
+      transform: true,
+      forbidNonWhitelisted: true,
+    }),
+  );
+
+  app.enableShutdownHooks();
+
   const config = new DocumentBuilder()
     .setTitle('Requiem-MNS Producer API')
     .setDescription('API для отправки событий в RabbitMQ')
@@ -20,4 +31,5 @@ async function bootstrap() {
   console.log('Producer запущен на http://localhost:3000');
   console.log('Swagger: http://localhost:3000/api/docs');
 }
-bootstrap();
+
+void bootstrap();

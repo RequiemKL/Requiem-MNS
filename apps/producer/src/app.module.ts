@@ -1,21 +1,27 @@
 import { Module } from '@nestjs/common';
 import { ClientsModule, Transport } from '@nestjs/microservices';
+import { AppConfigModule } from './config/config.module';
+import { AppConfigService } from './config/config.service';
 import { AppController } from './app.controller';
 import { AppService } from './app.service';
 
 @Module({
   imports: [
-    ClientsModule.register([
+    AppConfigModule,
+    ClientsModule.registerAsync([
       {
         name: 'RABBITMQ_SERVICE',
-        transport: Transport.RMQ,
-        options: {
-          urls: ['amqp://localhost:5672'],
-          queue: 'notifications',
-          queueOptions: {
-            durable: true,
+        useFactory: (configService: AppConfigService) => ({
+          transport: Transport.RMQ,
+          options: {
+            urls: [configService.rabbitmq.url],
+            queue: configService.rabbitmq.queue,
+            queueOptions: {
+              durable: true,
+            },
           },
-        },
+        }),
+        inject: [AppConfigService],
       },
     ]),
   ],

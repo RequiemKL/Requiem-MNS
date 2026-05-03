@@ -1,0 +1,43 @@
+﻿services:
+  rabbitmq:
+    image: rabbitmq:3-management
+    container_name: requiem-rabbitmq
+    ports:
+      - "5672:5672"
+      - "15672:15672"
+    healthcheck:
+      test: rabbitmq-diagnostics check_port_connectivity
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    restart: unless-stopped
+
+  producer:
+    build:
+      context: ./apps/producer
+      dockerfile: Dockerfile
+    container_name: requiem-producer
+    ports:
+      - "3000:3000"
+    environment:
+      RABBITMQ_URL: amqp://rabbitmq:5672
+      RABBITMQ_QUEUE: notifications
+    depends_on:
+      rabbitmq:
+        condition: service_healthy
+    restart: unless-stopped
+
+  consumer:
+    build:
+      context: ./apps/consumer
+      dockerfile: Dockerfile
+    container_name: requiem-consumer
+    environment:
+      RABBITMQ_URL: amqp://rabbitmq:5672
+      RABBITMQ_QUEUE: notifications
+      TELEGRAM_BOT_TOKEN: 
+      TELEGRAM_CHAT_ID: 
+    depends_on:
+      rabbitmq:
+        condition: service_healthy
+    restart: unless-stopped
