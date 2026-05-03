@@ -1,6 +1,7 @@
 import { Controller, Logger } from '@nestjs/common';
 import { Ctx, EventPattern, Payload, RmqContext } from '@nestjs/microservices';
 import { TelegramService } from './telegram/telegram.service';
+import { IdempotencyService } from './telegram/idempotency.service';
 import type { NotificationEventDto } from './dto/notification-event.dto';
 
 interface RabbitMQChannel {
@@ -16,9 +17,12 @@ interface RabbitMQChannel {
 export class AppController {
   private readonly logger = new Logger(AppController.name);
 
-  constructor(private readonly telegramService: TelegramService) {}
+  constructor(
+    private readonly telegramService: TelegramService,
+    private readonly idempotency: IdempotencyService,
+  ) {}
 
-  @EventPattern('notification')
+  @EventPattern('notifications')
   public async handleNotification(
     @Payload() event: NotificationEventDto,
     @Ctx() context: RmqContext,
@@ -28,6 +32,11 @@ export class AppController {
       context.getMessage() as Record<string, unknown>;
 
     this.logger.log(`Получено событие: ${event.id}`);
+
+    if (this.idempotency.isDuplicate(event.id)) {
+      channel.ack(originalMessage);
+      return;
+    }
 
     try {
       const notificationText: string =
@@ -42,8 +51,7 @@ export class AppController {
       this.logger.error(
         `Ошибка обработки события ${event.id}: ${errorMessage}`,
       );
-
-      channel.nack(originalMessage, false, false);
+      channel.nack(originalMessage, false, true);
     }
   }
 }

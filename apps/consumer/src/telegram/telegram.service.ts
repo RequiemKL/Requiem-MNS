@@ -30,13 +30,12 @@ export class TelegramService implements ITelegramService {
 
   public async sendMessage(chatId: string, text: string): Promise<void> {
     if (!this.botToken) {
-      return;
+      throw new Error('TELEGRAM_BOT_TOKEN не установлен');
     }
 
     const targetChatId: string = chatId || this.defaultChatId;
     if (!targetChatId) {
-      this.logger.error('Не указан chatId');
-      return;
+      throw new Error('Не указан chatId и TELEGRAM_CHAT_ID не настроен');
     }
 
     const encodedToken: string = encodeURIComponent(this.botToken);

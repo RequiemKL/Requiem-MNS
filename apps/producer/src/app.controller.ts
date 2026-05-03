@@ -10,7 +10,9 @@ export class AppController {
   constructor(private readonly appService: AppService) {}
 
   @Post()
-  @ApiOperation({ summary: 'Отправить событие в очередь' })
+  @ApiOperation({
+    summary: 'Отправить событие в очередь',
+  })
   @ApiResponse({
     status: 201,
     description: 'Событие успешно отправлено в RabbitMQ',
@@ -19,7 +21,9 @@ export class AppController {
     status: 500,
     description: 'Ошибка при отправке',
   })
-  public createEvent(@Body() createEventDto: CreateEventDto): SendEventResult {
+  public async createEvent(
+    @Body() createEventDto: CreateEventDto,
+  ): Promise<SendEventResult> {
     return this.appService.sendEvent(createEventDto);
   }
 }

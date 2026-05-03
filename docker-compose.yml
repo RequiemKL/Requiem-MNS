@@ -11,6 +11,10 @@
       timeout: 5s
       retries: 10
     restart: unless-stopped
+    volumes:
+      - ./docker/definitions.json:/etc/rabbitmq/definitions.json
+    environment:
+      - RABBITMQ_SERVER_ADDITIONAL_ERL_ARGS=-rabbitmq_management load_definitions "/etc/rabbitmq/definitions.json"
 
   producer:
     build:
@@ -35,8 +39,8 @@
     environment:
       RABBITMQ_URL: amqp://rabbitmq:5672
       RABBITMQ_QUEUE: notifications
-      TELEGRAM_BOT_TOKEN: 
-      TELEGRAM_CHAT_ID: 
+      TELEGRAM_BOT_TOKEN: ${TELEGRAM_BOT_TOKEN}
+      TELEGRAM_CHAT_ID: ${TELEGRAM_CHAT_ID}
     depends_on:
       rabbitmq:
         condition: service_healthy

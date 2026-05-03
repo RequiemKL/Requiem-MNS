@@ -1,7 +1,6 @@
 import { NestFactory } from '@nestjs/core';
 import { AppModule } from './app.module';
 import { MicroserviceOptions, Transport } from '@nestjs/microservices';
-import 'dotenv/config';
 
 async function bootstrap(): Promise<void> {
   const app = await NestFactory.createMicroservice<MicroserviceOptions>(
@@ -9,7 +8,7 @@ async function bootstrap(): Promise<void> {
     {
       transport: Transport.RMQ,
       options: {
-        urls: ['amqp://localhost:5672'],
+        urls: [process.env.RABBITMQ_URL ?? 'amqp://localhost:5672'],
         queue: 'notifications',
         queueOptions: {
           durable: true,
